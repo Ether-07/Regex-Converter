@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regex Visualizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Regex Visualizer</p>
+        <h1>Turn Regex into NFA, DFA & Minimized DFA</h1>
+        <p class="description">Paste a regular expression, choose the output style, and see the generated automata instantly. Ready for your next question.</p>
+      </div>
+    </header>
+
+    <main>
+      <form method="post" class="ui-card form-card">
+        <div class="field-row">
+          <label for="regex">Regular Expression</label>
+          <input id="regex" name="regex" type="text" placeholder="e.g. (a|b)*abb" value="{{ form.regex }}" required />
+        </div>
+
+        <div class="field-row">
+          <label for="choice">Render</label>
+          <select id="choice" name="choice">
+            <option value="4" {% if form.choice == '4' %}selected{% endif %}>All Outputs</option>
+            <option value="1" {% if form.choice == '1' %}selected{% endif %}>NFA Only</option>
+            <option value="2" {% if form.choice == '2' %}selected{% endif %}>DFA Only</option>
+            <option value="3" {% if form.choice == '3' %}selected{% endif %}>Minimized DFA Only</option>
+          </select>
+        </div>
+
+        <button type="submit" class="button">Generate Graphs</button>
+
+        {% if error %}
+          <div class="notice notice-error">{{ error }}</div>
+        {% endif %}
+
+        {% if result %}
+          <div class="notice notice-success">Rendered ✅ Enter another regex anytime.</div>
+          <div class="summary-grid">
+            <div><strong>Regex</strong><p>{{ result.regex }}</p></div>
+            <div><strong>With concat</strong><p>{{ result.concat }}</p></div>
+            <div><strong>Postfix</strong><p>{{ result.postfix }}</p></div>
+          </div>
+        {% endif %}
+      </form>
+
+      {% if result and result.images %}
+        <section class="output-section">
+          {% for image in result.images %}
+            <article class="image-card">
+              <div class="image-label">{{ image.label }}</div>
+              <img src="{{ url_for('static', filename='outputs/' ~ image.filename) }}" alt="{{ image.label }}" />
+            </article>
+          {% endfor %}
+        </section>
+      {% endif %}
+    </main>
+  </div>
+</body>
+</html>
